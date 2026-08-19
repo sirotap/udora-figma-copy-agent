@@ -1,0 +1,16 @@
+{
+  "name": "udora-figma-copy",
+  "displayName": "Udora Figma Copy",
+  "version": "1.0.0",
+  "description": "Вычитка копирайта в макетах Figma по Tone of Voice и глоссарию Udora. Подключается в Cursor без клона репозитория.",
+  "author": {
+    "name": "Udora"
+  },
+  "homepage": "https://github.com/sirotap/udora-figma-copy-agent",
+  "repository": "https://github.com/sirotap/udora-figma-copy-agent",
+  "license": "MIT",
+  "keywords": ["figma", "copy", "tov", "glossary", "udora"],
+  "skills": ".cursor/skills",
+  "commands": "commands",
+  "mcpServers": ".cursor/mcp.json"
+}

@@ -11,15 +11,31 @@ Read this skill before touching Figma copy. Brand sources live in Google Docs; F
 
 TalkToFigma: `join_channel`, `get_selection`, `read_my_design`, `scan_text_nodes`, `set_selections`, `set_text_content`, `set_multiple_text_contents`.
 
-Brand fetch:
+Brand fetch. Prefer the local script if this repo is open; otherwise download it:
 
 ```bash
-python3 scripts/fetch_brand.py
+if [ -f scripts/fetch_brand.py ]; then
+  python3 scripts/fetch_brand.py
+else
+  curl -fsSL https://raw.githubusercontent.com/sirotap/udora-figma-copy-agent/main/scripts/fetch_brand.py -o /tmp/udora_fetch_brand.py
+  python3 /tmp/udora_fetch_brand.py
+fi
 ```
 
-Then read `brand/cache/tov.txt` and `brand/cache/glossary.txt`. If the script exits because URLs are empty, stop and ask for Google Doc links. Put them in `brand/sources.yaml` (share as Anyone with the link → Viewer) and fetch again.
+Then read the printed `tov.txt` / `glossary.txt` paths. Defaults are the Udora Google Doc and Sheet. If fetch fails but cache files exist, say so and continue on cache.
 
-If fetch fails but cache files exist, say so and continue on cache.
+If port 3055 is not listening, start the Figma socket in the background:
+
+```bash
+if [ -f scripts/figma_socket.ts ]; then
+  bun scripts/figma_socket.ts
+else
+  curl -fsSL https://raw.githubusercontent.com/sirotap/udora-figma-copy-agent/main/scripts/figma_socket.ts -o /tmp/udora_figma_socket.ts
+  bun /tmp/udora_figma_socket.ts
+fi
+```
+
+If `bun` is missing, tell the user to install it from https://bun.sh (one command) or click Connect only after the socket is up.
 
 ## Workflow
 
@@ -37,7 +53,7 @@ Copy review:
 
 ### 1. Load brand
 
-Run `python3 scripts/fetch_brand.py`. Treat TOV + glossary as the only source of truth. Do not invent extra brand rules.
+Run the brand fetch command above. Treat TOV + glossary as the only source of truth. Do not invent extra brand rules.
 
 - `tov.txt` is Grammar and Style Guidelines Global (RU + EN). Use the language section that matches the mockup.
 - `glossary.txt` is a multilingual table with sheets `b2b`, `b2c`, `common_terms`, `categories`, `subcategories`, `holidays`. Column `term` is the Russian source; pick `en` / `en_US` / `es` / `pt_BR` / `fr` / `tr` / `pl` / `de` / `hu` / `it` / `ua` / `ar` / `az` / `kk` from the screen locale.
