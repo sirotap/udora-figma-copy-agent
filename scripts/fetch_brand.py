@@ -15,8 +15,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ROOT / "brand" / "sources.yaml"
-CACHE = ROOT / "brand" / "cache"
+CACHE = ROOT / "brand" / "cache" if (ROOT / "brand").is_dir() else Path.home() / ".cache" / "udora-figma-copy"
 USER_AGENT = "UdoraCopyAgent/1.0 (brand fetch)"
+DEFAULT_SOURCES = {
+    "tov": "https://docs.google.com/document/d/1YkxQOot4A_4TzAAElOpsaoaOZItLHQika0a19WtMLZk/edit?usp=sharing",
+    "glossary": "https://docs.google.com/spreadsheets/d/1bqgZnRqjzJdKg8t2j96A9n7Q5UFL8uW9mZrP5eT2vuc/edit?usp=sharing",
+}
 
 DOC_ID = re.compile(r"/document/d/([a-zA-Z0-9_-]+)")
 SHEET_ID = re.compile(r"/spreadsheets/d/([a-zA-Z0-9_-]+)")
@@ -146,15 +150,13 @@ def write_cache(name: str, text: str) -> Path:
 
 
 def main() -> int:
-    if not SOURCES.exists():
-        raise SystemExit(f"Missing {SOURCES}")
-
-    sources = parse_sources(SOURCES)
-    missing = [key for key in ("tov", "glossary") if key not in sources]
+    sources = dict(DEFAULT_SOURCES)
+    if SOURCES.exists():
+        sources.update(parse_sources(SOURCES))
+    missing = [key for key in ("tov", "glossary") if not sources.get(key)]
     if missing:
         raise SystemExit(
-            "Put Google Doc URLs into brand/sources.yaml first. Empty keys: "
-            + ", ".join(missing)
+            "Missing TOV/glossary URLs. Empty keys: " + ", ".join(missing)
         )
 
     meta: dict[str, object] = {
@@ -169,9 +171,13 @@ def main() -> int:
         else:
             text = fetch_text(url)
         path = write_cache(name, text)
+        try:
+            stored = str(path.relative_to(ROOT))
+        except ValueError:
+            stored = str(path)
         meta["files"][name] = {
             "url": url,
-            "path": str(path.relative_to(ROOT)),
+            "path": stored,
             "chars": len(text),
         }
         print(f"OK  {name}: {path} ({len(text)} chars)")
