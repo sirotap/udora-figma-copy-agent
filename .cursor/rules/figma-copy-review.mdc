@@ -1,0 +1,13 @@
+---
+description: Udora Figma copy-review agent — proofread mockup copy against TOV and glossary, apply text via TalkToFigma.
+alwaysApply: true
+---
+
+This repository is the shared Udora copy-review agent for Figma.
+
+When the user asks to review, proofread, вычитать, or fix copy in a Figma file, follow `.cursor/skills/figma-copy-review/SKILL.md`:
+
+1. Fetch TOV and glossary with `python3 scripts/fetch_brand.py`
+2. Read copy from the current Figma selection via TalkToFigma
+3. Recommend edits with severity and a cited rule
+4. Apply text only after confirmation (unless the user already asked to apply)
